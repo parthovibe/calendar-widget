@@ -1,0 +1,55 @@
+{
+  "name": "calendar-widget",
+  "productName": "Calendar Widget",
+  "version": "0.3.2",
+  "description": "Desktop calendar and to-do widget for Windows",
+  "main": "main.js",
+  "author": "You",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "koffi": "^3.4.1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.local.calendarwidget",
+    "productName": "Calendar Widget",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "desktop-win.js",
+      "geometry.js",
+      "sync-core.js",
+      "google-api.js",
+      "sync.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true
+    },
+    "extraResources": [
+      {
+        "from": "Google Setup Guide.html",
+        "to": "Google Setup Guide.html"
+      }
+    ]
+  }
+}

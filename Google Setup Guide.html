@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar Widget - Google Setup Guide</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --text:#1a2032; --muted:#5d667c; --accent:#3c5bf0; --line:#e1e5ee; --warn:#fff6e0; --warnline:#f0c36a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1117; --card:#161a23; --text:#e8ebf3; --muted:#98a1b6; --accent:#7f9bff; --line:#262c3a; --warn:#2a2412; --warnline:#8a6d1f; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 0 0 10px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 0 0 16px; }
+  .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--accent); color:#fff; font-weight:700; font-size:14px; margin-right:8px; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 5px 0; }
+  code, kbd { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 14px; }
+  .note { background: var(--warn); border: 1px solid var(--warnline); border-radius: 10px; padding: 10px 14px; margin: 12px 0 4px; font-size: 15px; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect Google Calendar and Tasks</h1>
+  <p class="lead">One-time setup, about 10 minutes. You make a small private "key" in your own Google account, paste it into the widget, and sign in. The widget never sees your Google password. Google asks you to sign in on its own page.</p>
+
+  <div class="note"><b>Please note:</b> Google changes its screens from time to time, so a button may be named a little differently or sit in a slightly different place. The steps below follow the usual order. If something looks different, look for the same words.</div>
+
+  <div class="card">
+    <h2><span class="num">1</span>Create a project</h2>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noreferrer">console.cloud.google.com/projectcreate</a> and sign in with the Google account whose calendar you want to use.</li>
+      <li>Name it <code>Calendar Widget</code> and press <b>Create</b>. Make sure this new project is selected at the top of the page.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>Turn on the two Google services</h2>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noreferrer">Google Calendar API</a> and press <b>Enable</b>.</li>
+      <li>Open <a href="https://console.cloud.google.com/apis/library/tasks.googleapis.com" target="_blank" rel="noreferrer">Google Tasks API</a> and press <b>Enable</b>.</li>
+    </ol>
+    <p class="muted">If you skip this, the widget will say the API is not turned on.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">3</span>Set up the sign-in screen</h2>
+    <ol>
+      <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noreferrer">Google Auth Platform</a> and press <b>Get started</b>.</li>
+      <li>App name: <code>Calendar Widget</code>. Support email: your own address. Press <b>Next</b>.</li>
+      <li>Audience: choose <b>Personal</b> if you see it. This is the best choice. It is just for you, and the sign-in does not expire after 7 days. <span class="muted">(It cannot be changed later, which is fine for a personal widget.)</span></li>
+      <li>Contact email: your own address. Agree to the terms and press <b>Create</b>.</li>
+    </ol>
+    <div class="note"><b>No "Personal" option?</b> Choose <b>External</b> instead. Then open <b>Audience</b> in the left menu, press <b>Add users</b> under <i>Test users</i>, and add your own Gmail address. With this route Google makes the sign-in expire every 7 days. The widget will then show "Reconnect", and one click fixes it. Nothing is lost.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">4</span>Create the key</h2>
+    <ol>
+      <li>In the left menu open <b>Clients</b> and press <b>Create client</b>.</li>
+      <li>Application type: <b>Desktop app</b>. Name: <code>Calendar Widget</code>. Press <b>Create</b>.</li>
+      <li>A box shows a <b>Client ID</b> and a <b>Client secret</b>. Press <b>Download JSON</b> and save the file. (Or keep the page open and copy both values.)</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">5</span>Paste into the widget</h2>
+    <ol>
+      <li>In the widget open <b>Settings</b> and scroll to <b>Google Calendar and Tasks</b>.</li>
+      <li>Press <b>Load the JSON key file</b> and choose the file you downloaded. (Or paste the Client ID and the Client secret by hand.) Then press <b>Connect Google</b>.</li>
+      <li>Your browser opens a Google page. Choose your account.</li>
+      <li>Google may say <b>"Google hasn't verified this app"</b>. This is normal, because the app is your own. Press <b>Advanced</b>, then <b>Go to Calendar Widget (unsafe)</b>.</li>
+      <li>Tick every permission box Google shows (calendar and tasks) and press <b>Continue</b>.</li>
+      <li>When the page says you can close it, go back to the widget. Your calendars appear after a few seconds.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>If something goes wrong</h2>
+    <ul>
+      <li><b>"Access blocked" or <code>access_denied</code>:</b> you chose External and did not add yourself as a test user. See the note in step 3.</li>
+      <li><b>"API has not been used" or "not turned on":</b> repeat step 2 and wait a minute.</li>
+      <li><b>"invalid_client":</b> the Client ID or secret was pasted with a missing letter. Copy them again.</li>
+      <li><b>Sign-in expired:</b> press <b>Reconnect</b> in Settings. Your items stay as they are.</li>
+      <li><b>Still stuck:</b> send the file <code>widget-log.txt</code> (in <code>%APPDATA%\Calendar Widget</code>) to whoever is helping you.</li>
+    </ul>
+  </div>
+
+  <p class="muted">Your Client ID, secret and sign-in token are stored only on this computer, encrypted by Windows when possible. Pressing <b>Disconnect</b> in Settings revokes the sign-in. Your items remain in the widget.</p>
+</main>
+</body>
+</html>

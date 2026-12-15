@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar Widget</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="resizers" aria-hidden="true">
+    <div class="rz" data-edge="n"></div><div class="rz" data-edge="s"></div>
+    <div class="rz" data-edge="e"></div><div class="rz" data-edge="w"></div>
+    <div class="rz" data-edge="ne"></div><div class="rz" data-edge="nw"></div>
+    <div class="rz" data-edge="se"></div><div class="rz" data-edge="sw"></div>
+  </div>
+
+  <div id="app">
+    <header id="topbar">
+      <div class="clock-block">
+        <svg id="analog" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="face" cx="50" cy="50" r="47"></circle>
+          <g id="ticks"></g>
+          <line id="hourHand" class="hand hour" x1="50" y1="50" x2="50" y2="28"></line>
+          <line id="minuteHand" class="hand minute" x1="50" y1="50" x2="50" y2="16"></line>
+          <circle class="pivot" cx="50" cy="50" r="3.4"></circle>
+        </svg>
+        <div class="digital">
+          <div class="time-row"><span id="timeMain">--:--</span><span id="timeAp"></span></div>
+          <div id="dateLine"></div>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button id="prevBtn" class="icon-btn" title="Previous month (Left arrow)" aria-label="Previous month"></button>
+        <h1 id="monthTitle"></h1>
+        <button id="nextBtn" class="icon-btn" title="Next month (Right arrow)" aria-label="Next month"></button>
+        <button id="todayBtn" class="pill-btn" title="Go to today (T)">Today</button>
+      </div>
+
+      <div class="tools">
+        <button id="tasksBtn" class="icon-btn" title="My Tasks" aria-label="My Tasks"></button>
+        <button id="syncBtn" class="icon-btn" title="Sync with Google" aria-label="Sync with Google" hidden></button>
+        <button id="themeBtn" class="icon-btn" title="Switch light / dark" aria-label="Switch theme"></button>
+        <button id="lockBtn" class="icon-btn" title="Lock the widget" aria-label="Lock widget"></button>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings"></button>
+      </div>
+    </header>
+
+    <div id="content">
+    <main id="calendar">
+      <div id="weekdays"></div>
+      <div id="grid"></div>
+    </main>
+
+    <aside id="tasksPanel" hidden aria-label="My Tasks">
+      <div class="tp-head">
+        <h2>My Tasks</h2>
+        <label class="tp-toggle" title="Show or hide completed tasks"><span>Completed</span>
+          <button type="button" class="switch" id="tpShowDone" role="switch" aria-checked="false"><span></span></button>
+        </label>
+        <button type="button" id="tpClose" class="icon-btn small" aria-label="Close My Tasks"></button>
+      </div>
+      <form id="tpAddForm" class="tp-add" autocomplete="off">
+        <input id="tpAdd" placeholder="Add a task…" maxlength="200">
+      </form>
+      <div id="tpList"></div>
+    </aside>
+    </div>
+  </div>
+
+  <!-- Add / edit -->
+  <div class="overlay" id="editorOv" hidden>
+    <form class="modal" id="editorForm" autocomplete="off">
+      <div class="seg" id="typeSeg" role="tablist">
+        <button type="button" data-v="event" class="on">Event</button>
+        <button type="button" data-v="task">Task</button>
+      </div>
+      <input id="fTitle" class="title-input" placeholder="Add title" maxlength="200" required>
+      <div class="note-box" id="roNote" hidden></div>
+      <div class="row">
+        <label class="field">Date<input type="date" id="fDate"></label>
+        <label class="field" id="timeWrap">Time<input type="time" id="fTime"></label>
+      </div>
+      <div class="row checks">
+        <label class="check-row" id="allDayWrap"><input type="checkbox" id="fAllDay"> <span id="allDayLabel">All day</span></label>
+        <label class="check-row" id="noDateWrap" hidden><input type="checkbox" id="fNoDate"> No date</label>
+      </div>
+      <div class="hint" id="editHint" hidden></div>
+      <label class="field" id="calWrap" hidden>Calendar<select id="fCal"></select></label>
+      <label class="check-row" id="doneWrap" hidden><input type="checkbox" id="fDone"> Completed</label>
+
+      <div class="field" id="subWrap" hidden>
+        <span class="sub-head">Subtasks <span class="hint" id="subCount"></span></span>
+        <div id="subList"></div>
+        <input id="subAdd" class="sub-add" placeholder="Add a subtask and press Enter" maxlength="200">
+      </div>
+
+      <label class="field">Notes<textarea id="fNotes" rows="3" maxlength="2000"></textarea></label>
+      <div class="actions">
+        <button type="button" id="delBtn" class="btn danger">Delete</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelBtn" class="btn">Cancel</button>
+        <button type="submit" id="saveBtn" class="btn primary">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- A day with many items -->
+  <div class="overlay" id="dayOv" hidden>
+    <div class="modal day-modal">
+      <h2 id="dayTitle"></h2>
+      <div id="dayList"></div>
+      <div class="actions">
+        <button type="button" id="dayAddBtn" class="btn primary">Add</button>
+        <span class="spacer"></span>
+        <button type="button" id="dayCloseBtn" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="overlay" id="settingsOv" hidden>
+    <div class="modal settings-modal">
+      <h2>Settings</h2>
+
+      <div class="set-head">Look</div>
+      <div class="set-row">
+        <div class="set-label">Theme</div>
+        <div class="seg" id="setTheme">
+          <button type="button" data-v="light">Light</button>
+          <button type="button" data-v="dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="set-row stack">
+        <div class="set-label">Main color <span class="hint">(buttons, today, highlights)</span></div>
+        <div class="swatches" id="accentSwatches"></div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label">Holiday date color <span class="hint">(the date number)</span></div>
+        <div class="color-pick">
+          <input type="color" id="setHoliday" aria-label="Holiday date color">
+          <button type="button" class="btn small" id="holidayReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="set-row stack">
+        <div class="set-label">Background transparency <span class="hint" id="opVal">0%</span></div>
+        <div class="slider-row">
+          <span class="hint">Solid</span>
+          <input type="range" id="setOpacity" min="0" max="95" step="1" value="0" aria-label="Background transparency">
+          <span class="hint">See-through</span>
+        </div>
+      </div>
+
+      <div class="set-head">Calendar</div>
+      <div class="set-row">
+        <div class="set-label">Week starts on</div>
+        <div class="seg" id="setWeekStart">
+          <button type="button" data-v="6">Saturday</button>
+          <button type="button" data-v="0">Sunday</button>
+          <button type="button" data-v="1">Monday</button>
+        </div>
+      </div>
+
+      <div class="set-row stack">
+        <div class="set-label">Weekend days <span class="hint">(highlighted in the calendar)</span></div>
+        <div class="chips" id="setWeekend"></div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label">Clock</div>
+        <div class="seg" id="setClock">
+          <button type="button" data-v="12">12-hour</button>
+          <button type="button" data-v="24">24-hour</button>
+        </div>
+      </div>
+
+      <div class="set-head">Google Calendar and Tasks</div>
+      <div class="g-box" id="gBox">
+        <div class="banner" id="gExpired" hidden>Your Google sign-in has expired. Press <b>Reconnect</b> to keep syncing. Nothing was lost.</div>
+
+        <div id="gOff">
+          <div class="hint">Show your Google calendars and tasks here, and keep them in sync both ways.</div>
+          <button type="button" class="btn" id="gGuideBtn">Open the setup guide</button>
+          <div class="actions tight">
+            <button type="button" class="btn" id="gJsonBtn">Load the JSON key file</button>
+            <input type="file" id="gJsonFile" accept=".json,application/json" hidden>
+          </div>
+          <div class="hint" id="gJsonNote">Easiest: use the JSON file you downloaded from Google. You can also paste its text into the Client ID box, or type both values below.</div>
+          <label class="field">Client ID<input id="gClientId" spellcheck="false" autocomplete="off"></label>
+          <label class="field">Client secret<input id="gSecret" type="password" spellcheck="false" autocomplete="off"></label>
+          <div class="actions tight">
+            <button type="button" class="btn primary" id="gConnectBtn">Connect Google</button>
+            <button type="button" class="btn" id="gCancelBtn" hidden>Cancel</button>
+          </div>
+        </div>
+
+        <div id="gOn" hidden>
+          <div class="g-line"><span class="g-dot"></span><b id="gEmail"></b></div>
+          <div class="hint" id="gLast"></div>
+          <div class="actions tight">
+            <button type="button" class="btn" id="gSyncBtn">Sync now</button>
+            <button type="button" class="btn danger" id="gDisconnectBtn">Disconnect</button>
+          </div>
+          <div class="set-label sm">Calendars <span class="hint">(untick to hide)</span></div>
+          <div id="gCals"></div>
+        </div>
+
+        <div class="g-error" id="gError" hidden></div>
+      </div>
+
+      <div class="set-head">Widget</div>
+      <div class="set-row stack">
+        <div class="set-label">Desktop position</div>
+        <div class="seg" id="setDesktop">
+          <button type="button" data-v="attached">Under desktop icons</button>
+          <button type="button" data-v="behind">Behind windows</button>
+        </div>
+        <div class="set-status" id="statusLine"></div>
+        <div class="hint">To edit while it is under the icons: press Ctrl + Alt + C or click the tray icon.</div>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label">Start with Windows</div>
+        <button type="button" class="switch" id="setAutoStart" role="switch" aria-checked="false"><span></span></button>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label">Save memory <span class="hint">(no graphics process; restart the widget to apply. Turn off if the display looks wrong)</span></div>
+        <button type="button" class="switch" id="setLowMem" role="switch" aria-checked="true"><span></span></button>
+      </div>
+
+      <div class="set-row">
+        <div class="set-label">Lock widget <span class="hint">(ignores every click; only the lock button works)</span></div>
+        <button type="button" class="switch" id="setLocked" role="switch" aria-checked="false"><span></span></button>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="quitBtn" class="btn danger">Quit app</button>
+        <span class="spacer"></span>
+        <button type="button" id="settingsCloseBtn" class="btn primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
